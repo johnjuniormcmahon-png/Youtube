@@ -1,0 +1,163 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.app{background:#0d0d0d;border-radius:16px;padding:0;overflow:hidden;font-family:var(--font-sans)}
+.hero{padding:2rem 2rem 1.5rem;border-bottom:0.5px solid #222}
+.hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:1.25rem}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-dot{width:8px;height:8px;border-radius:50%;background:#e8e0c8}
+.logo-text{font-size:11px;letter-spacing:0.12em;color:#666;text-transform:uppercase}
+.live-badge{display:flex;align-items:center;gap:6px;padding:4px 10px;background:#1a1a1a;border:0.5px solid #2a2a2a;border-radius:20px}
+.live-dot{width:6px;height:6px;border-radius:50%;background:#4ade80;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+.live-text{font-size:11px;color:#666;letter-spacing:0.05em}
+.hero-title{font-size:26px;font-weight:500;color:#f0ece0;letter-spacing:-0.02em;line-height:1.2;margin-bottom:6px}
+.hero-sub{font-size:13px;color:#555}
+.tabs{display:flex;gap:6px;padding:1rem 2rem;border-bottom:0.5px solid #181818}
+.tab{padding:7px 16px;font-size:12px;letter-spacing:0.04em;border:0.5px solid #252525;border-radius:20px;background:transparent;color:#555;cursor:pointer;transition:all 0.2s;font-family:var(--font-sans)}
+.tab.active{background:#e8e0c8;color:#0d0d0d;border-color:#e8e0c8;font-weight:500}
+.tab:hover:not(.active){border-color:#333;color:#aaa}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#181818;border-bottom:0.5px solid #181818}
+.summary-cell{padding:1rem 2rem;background:#0d0d0d}
+.summary-label{font-size:11px;color:#444;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:4px}
+.summary-val{font-size:20px;font-weight:500;color:#e8e0c8}
+.list{padding:0 1.5rem 1.5rem}
+.ch-row{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:0.5px solid #161616}
+.ch-row:last-child{border-bottom:none}
+.rank-num{font-size:12px;color:#333;min-width:20px;text-align:center;font-variant-numeric:tabular-nums}
+.rank-num.gold{color:#c9a84c}
+.rank-num.silver{color:#888}
+.rank-num.bronze{color:#7a5c3a}
+.thumb{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#1a1a1a;flex-shrink:0;border:0.5px solid #222}
+.thumb-ph{width:38px;height:38px;border-radius:50%;background:#1a1a1a;flex-shrink:0;border:0.5px solid #222}
+.ch-info{flex:1;min-width:0}
+.ch-name{font-size:14px;font-weight:500;color:#d4cdb8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
+.ch-stats{display:flex;gap:14px}
+.ch-stat{font-size:11px;color:#3a3a3a}
+.ch-stat b{color:#666;font-weight:400}
+.bar-col{min-width:110px;display:flex;align-items:center;gap:8px}
+.bar-bg{flex:1;height:2px;background:#1c1c1c;border-radius:2px}
+.bar-fill{height:100%;background:#c9a84c;border-radius:2px;transition:width 0.5s ease}
+.bar-val{font-size:11px;color:#555;min-width:36px;text-align:right;font-variant-numeric:tabular-nums}
+.skel{height:60px;background:#111;border-radius:8px;animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.footer{padding:1rem 2rem;border-top:0.5px solid #181818;display:flex;align-items:center;justify-content:space-between}
+.footer-text{font-size:11px;color:#333}
+.footer-attr{font-size:11px;color:#2a2a2a}
+</style>
+
+<div class="app">
+  <div class="hero">
+    <div class="hero-top">
+      <div class="logo">
+        <div class="logo-dot"></div>
+        <span class="logo-text">Beatles · YouTube Index</span>
+      </div>
+      <div class="live-badge">
+        <div class="live-dot"></div>
+        <span class="live-text">Live</span>
+      </div>
+    </div>
+    <div class="hero-title">Channel rankings</div>
+    <div class="hero-sub">Tracking the top Beatles channels across YouTube</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="setSort('subscribers',this)">Subscribers</button>
+    <button class="tab" onclick="setSort('views',this)">Total views</button>
+  </div>
+
+  <div class="summary" id="summary">
+    <div class="summary-cell"><div class="summary-label">Channels tracked</div><div class="summary-val" id="s-count">—</div></div>
+    <div class="summary-cell"><div class="summary-label">Total subscribers</div><div class="summary-val" id="s-subs">—</div></div>
+  </div>
+
+  <div class="list" id="list">
+    <div style="display:flex;flex-direction:column;gap:8px;padding-top:1rem">
+      <div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span class="footer-text" id="footer-time">Fetching data…</span>
+    <span class="footer-attr">YouTube Data API v3</span>
+  </div>
+</div>
+
+<script>
+const CHANNELS=["thebeatlesperformances","hdbeatles","thebeatles","thebeatlesVEVO","thebeatlecavern","adambound7284","MusicManic64","thebeatlesofficial","coolbeans7218","UnreleasedBeatlesHD"];
+const API_KEY="AIzaSyCx-lksUienxquFev2LX6RbCuPK1RuJiZU";
+let data=[];
+let sortBy="subscribers";
+
+function fmt(n){
+  if(n>=1e9)return(n/1e9).toFixed(1)+"B";
+  if(n>=1e6)return(n/1e6).toFixed(1)+"M";
+  if(n>=1e3)return(n/1e3).toFixed(0)+"K";
+  return n.toLocaleString();
+}
+function fmtFull(n){return n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e3?(n/1e3).toFixed(0)+"K":n.toLocaleString();}
+
+function rankClass(i){return i===0?"gold":i===1?"silver":i===2?"bronze":"";}
+
+function setSort(s,el){
+  sortBy=s;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function render(){
+  if(!data.length)return;
+  const sorted=[...data].sort((a,b)=>b[sortBy]-a[sortBy]);
+  const max=sorted[0][sortBy]||1;
+  const totalSubs=data.reduce((a,c)=>a+c.subscribers,0);
+  document.getElementById('s-count').textContent=data.length;
+  document.getElementById('s-subs').textContent=fmtFull(totalSubs);
+  document.getElementById('list').innerHTML=sorted.map((ch,i)=>{
+    const pct=Math.round((ch[sortBy]/max)*100);
+    const rc=rankClass(i);
+    return`<div class="ch-row">
+      <span class="rank-num ${rc}">${i+1}</span>
+      ${ch.thumbnail?`<img class="thumb" src="${ch.thumbnail}" alt="" onerror="this.style.display='none'">`:`<div class="thumb-ph"></div>`}
+      <div class="ch-info">
+        <div class="ch-name">${ch.name}</div>
+        <div class="ch-stats">
+          <span class="ch-stat"><b>${fmt(ch.subscribers)}</b> subs</span>
+          <span class="ch-stat"><b>${fmt(ch.views)}</b> views</span>
+        </div>
+      </div>
+      <div class="bar-col">
+        <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+        <span class="bar-val">${fmt(ch[sortBy])}</span>
+      </div>
+    </div>`;
+  }).join('');
+  const now=new Date();
+  document.getElementById('footer-time').textContent=`Updated ${now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}`;
+}
+
+async function fetchData(){
+  const results=await Promise.all(CHANNELS.map(async handle=>{
+    try{
+      const r1=await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&q=${handle}&type=channel&key=${API_KEY}`);
+      const d1=await r1.json();
+      const cid=d1.items?.[0]?.snippet?.channelId;
+      if(!cid)return null;
+      const r2=await fetch(`https://www.googleapis.com/youtube/v3/channels?part=statistics,snippet&id=${cid}&key=${API_KEY}`);
+      const d2=await r2.json();
+      const ch=d2.items?.[0];
+      if(!ch)return null;
+      return{name:ch.snippet.title,subscribers:parseInt(ch.statistics.subscriberCount)||0,views:parseInt(ch.statistics.viewCount)||0,thumbnail:ch.snippet.thumbnails?.default?.url||null};
+    }catch{return null;}
+  }));
+  data=results.filter(Boolean);
+  if(!data.length){
+    document.getElementById('list').innerHTML='<p style="color:#444;font-size:13px;padding:2rem 0;text-align:center">Could not load data — check API key</p>';
+    document.getElementById('footer-time').textContent='Failed to load';
+    return;
+  }
+  render();
+}
+fetchData();
+</script>
